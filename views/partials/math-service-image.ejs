@@ -1,0 +1,22 @@
+<%
+  const descriptions = {
+    'operations-research': [
+      'Weighted network diagram highlighting the shortest route A to B to D, with a total cost of 9.',
+      'Economic order quantity graph showing ordering cost, holding cost, and the minimum combined cost at 100 units.',
+    ],
+    'optimization-theory': [
+      'Linear programming graph with a shaded feasible region and an optimum at x = 4, y = 2.',
+      'Gradient descent convergence plot showing the objective gap shrinking at each iteration.',
+    ],
+    'statistics': [
+      'Forecast graph showing observed points, a dashed projected line, and a shaded 95% prediction band.',
+      'Bayesian update comparing a dashed Beta(2, 2) prior and a solid Beta(9, 5) posterior.',
+    ],
+    'actuarial-science': [
+      'Loss distribution with a shaded right tail beyond a loss threshold of 2.',
+      'Exponential survival curve showing S(t) = e raised to −0.18t and 34% survival at time 6.',
+    ],
+  };
+  const suffix = detail ? '-detail' : '';
+%>
+<img src="/images/math-<%= id %><%= suffix %>.webp" width="1080" height="720" alt="<%= descriptions[id][detail ? 1 : 0] %>" loading="lazy" decoding="async">

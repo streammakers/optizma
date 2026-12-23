@@ -1,0 +1,46 @@
+﻿<!doctype html>
+<html lang="en">
+<%- include('partials/head') %>
+<body class="antialiased service-directory-page">
+  <%- include('partials/navbar') %>
+  <main id="main-content" tabindex="-1">
+    <section class="hero service-hero">
+      <div class="shell hero-layout">
+        <div class="hero-copy">
+          <h1>Quantitative <em>consulting services</em></h1>
+          <p class="intro">Explore the methods we use to improve operations, forecast outcomes, and measure financial risk. Every method includes the decision it supports and an example application.</p>
+          <div class="actions"><a class="button button-primary" href="/#contact">Book Consultation <span aria-hidden="true">↗</span></a></div>
+        </div>
+        <figure class="service-hero-visual">
+          <img src="/images/math-services.webp" width="1080" height="720" fetchpriority="high" alt="Regression scatterplot with a fitted line and its equation, y-hat = 1.2x + 2.">
+        </figure>
+      </div>
+    </section>
+    <div class="shell section service-directory">
+      <nav class="directory-nav" aria-label="Service areas">
+        <% services.forEach(({ id, name }) => { %>
+          <a href="#<%= id %>"><%= name %></a>
+        <% }); %>
+      </nav>
+      <div class="directory-content">
+        <% services.forEach(({ id, name, description, topics }) => { %>
+          <section class="service-chapter" id="<%= id %>" aria-labelledby="<%= id %>-title">
+            <div class="directory-feature">
+              <figure class="directory-visual"><%- include('partials/math-service-image', { id, detail: true }) %></figure>
+              <div class="section-heading"><h2 id="<%= id %>-title"><%= name %></h2><p><%= description %></p></div>
+            </div>
+            <%- include('partials/method-list', { topics }) %>
+          </section>
+        <% }); %>
+      </div>
+    </div>
+    <section class="section contact-section">
+      <div class="shell service-cta">
+        <div class="section-heading"><h2>Which method fits your decision?</h2><p>Share your objectives, constraints, and available data to give us a starting point.</p></div>
+        <a class="button button-primary" href="/#contact">Book Consultation <span aria-hidden="true">↗</span></a>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

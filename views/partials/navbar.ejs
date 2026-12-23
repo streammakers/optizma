@@ -1,0 +1,15 @@
+﻿<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <nav class="site-nav shell" aria-label="Main navigation" data-mobile-nav>
+    <%- include('brand') %>
+    <button class="button button-secondary menu-toggle" type="button" aria-controls="navigation-links" aria-expanded="false" data-nav-toggle hidden>Menu <span aria-hidden="true"></span></button>
+    <div class="nav-links" id="navigation-links">
+      <a href="/services" <% if (page === 'services') { %>aria-current="page"<% } %>>Services</a>
+      <a href="/#methodologies">Methodologies</a>
+      <a href="/#case-studies">Case Studies</a>
+      <a href="/#process">Process</a>
+      <a href="/#about">About</a>
+      <a class="button button-primary nav-contact" href="/#contact">Book Consultation <span aria-hidden="true">↗</span></a>
+    </div>
+  </nav>
+</header>

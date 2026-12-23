@@ -1,0 +1,76 @@
+﻿<%
+  const models = [
+    {
+      name: 'Optimization', engine: 'LP-Solver v4.2', status: 'Converged',
+      formula: 'min z,  z ≥ 1 ± (x − 2)', access: 'Objective and reference curves with an uncertainty band. The global minimum is at x = 2 and z = 1.',
+      y: ['4', '2', '0'], x: ['0', '2', '4'], axis: 'Decision variable', legend: ['Objective', 'Reference', 'Uncertainty band'],
+      band: 'M58 45L292 159L526 45L526 75L292 189L58 75Z',
+      reference: 'M58 76C123 105 206 151 292 153C363 155 444 110 526 76',
+      curve: 'M58 60 136 98 214 136 292 174 370 136 448 98 526 60',
+      guide: 292, point: [292, 174], callout: [307, 189, 'Min (2, 1)'],
+      readouts: [['Cost Reduced', '−28.4%'], ['Confidence', '99.2%'], ['Iterations', '1,420']],
+    },
+    {
+      name: 'Risk Model', engine: 'Risk simulator', status: 'Run complete',
+      formula: 'P(L > q) = 1 − Fₗ(q)', access: 'Two loss density curves. The shaded area to the right of the threshold represents tail risk.',
+      y: ['0.8', '0.4', '0'], x: ['0', '2', '4'], axis: 'Loss', legend: ['Loss density', 'Baseline', 'Tail risk'],
+      band: 'M292 121C343 157 386 180 438 194S493 203 526 206V212H292Z',
+      reference: 'M58 211C97 210 108 141 149 98C184 66 226 104 258 154C322 213 435 211 526 212',
+      curve: 'M58 211C119 210 129 103 186 64C225 41 259 94 292 121C343 157 386 180 438 194S493 203 526 206',
+      guide: 292, point: [292, 121], callout: [306, 109, 'q = 2.0'],
+      readouts: [['Tail Level', '95%'], ['Loss Threshold', '2.0'], ['Simulations', '10,000']],
+    },
+    {
+      name: 'Forecasting', engine: 'Forecast model', status: 'Forecast ready',
+      formula: 'ŷ(t+h) ± 1.96 σₕ', access: 'Forecast and baseline demand curves with a widening prediction interval.',
+      y: ['100', '50', '0'], x: ['0', '6', '12'], xPositions: [58, 292, 526], axis: 'Period', legend: ['Forecast', 'Baseline', 'Prediction band'],
+      band: 'M58 171C145 159 222 151 292 126S426 54 526 32L526 106C431 114 368 141 292 156S147 172 58 179Z',
+      reference: 'M58 179C150 173 217 155 292 150S426 130 526 124',
+      curve: 'M58 175C120 170 148 155 202 154C244 155 262 152 292 141S420 86 526 84',
+      guide: 526, point: [526, 84], callout: [459, 67, 'ŷ = 84'],
+      readouts: [['Horizon', '12 periods'], ['Prediction Band', '95%'], ['Demand Index', '84']],
+    },
+  ];
+%>
+<div class="model-workspace" data-model-workspace>
+  <div class="workspace-topbar mono">
+    <span class="workspace-engine">optizma-engine <span aria-hidden="true">//</span> <span data-workspace-engine><%= models[0].engine %></span></span>
+    <span class="workspace-status"><span class="workspace-live-dot" aria-hidden="true"></span><span data-workspace-status aria-live="polite"><%= models[0].status %></span></span>
+  </div>
+  <div class="workspace-switch" data-workspace-switch role="group" aria-label="Choose an example model" hidden>
+    <% models.forEach(({ name }, index) => { %>
+      <button type="button" data-workspace-choice="<%= index %>" aria-controls="workspace-model-<%= index %>" aria-pressed="<%= index === 0 %>"><%= name %></button>
+    <% }); %>
+  </div>
+
+  <% models.forEach((model, index) => { %>
+    <section id="workspace-model-<%= index %>" data-workspace-model data-engine="<%= model.engine %>" data-status="<%= model.status %>" aria-label="<%= model.name %> example" <% if (index !== 0) { %>hidden<% } %>>
+      <div class="workspace-plot">
+        <div class="workspace-formula mono"><span><%= model.formula %></span><small>Illustrative model</small></div>
+        <svg class="workspace-chart" viewBox="0 0 560 255" role="img" aria-labelledby="workspace-chart-title-<%= index %>">
+          <title id="workspace-chart-title-<%= index %>"><%= model.access %></title>
+          <path class="workspace-chart-grid" d="M58 60H526M58 98H526M58 136H526M58 174H526M58 212H526M58 32V212M136 32V212M214 32V212M292 32V212M370 32V212M448 32V212M526 32V212"/>
+          <path class="workspace-chart-band" d="<%= model.band %>"/>
+          <path class="workspace-chart-axis" d="M58 32V212H526"/>
+          <path class="workspace-chart-reference" d="<%= model.reference %>"/>
+          <path class="workspace-chart-guide" d="M<%= model.guide %> 36V212"/>
+          <path class="workspace-chart-curve" d="<%= model.curve %>"/>
+          <circle class="workspace-chart-halo" cx="<%= model.point[0] %>" cy="<%= model.point[1] %>" r="10"/>
+          <circle class="workspace-chart-point" cx="<%= model.point[0] %>" cy="<%= model.point[1] %>" r="4.5"/>
+          <g class="workspace-chart-label mono">
+            <% model.y.forEach((tick, tickIndex) => { %><text x="46" y="<%= 64 + tickIndex * 76 %>" text-anchor="end"><%= tick %></text><% }); %>
+            <% model.x.forEach((tick, tickIndex) => { %><text x="<%= (model.xPositions || [136, 292, 448])[tickIndex] %>" y="233" text-anchor="middle"><%= tick %></text><% }); %>
+            <text class="workspace-chart-note" x="<%= model.callout[0] %>" y="<%= model.callout[1] %>"><%= model.callout[2] %></text>
+            <text x="526" y="251" text-anchor="end"><%= model.axis %></text>
+          </g>
+        </svg>
+        <ul class="workspace-legend" aria-label="Chart legend">
+          <% model.legend.forEach((label, series) => { %><li class="workspace-legend-<%= series %>"><%= label %></li><% }); %>
+        </ul>
+      </div>
+      <dl class="workspace-readouts">
+        <% model.readouts.forEach(([label, value]) => { %><div><dt><%= label %></dt><dd><%= value %></dd></div><% }); %>
+      </dl>
+    </section>
+  <% }); %>
+</div>

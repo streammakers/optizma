@@ -1,0 +1,11 @@
+<ul class="directory-methods" aria-label="Methods and use cases">
+  <% topics.forEach(([method, explanation, useCase]) => { %>
+    <li>
+      <h3><%= method %></h3>
+      <div>
+        <p><%= explanation %></p>
+        <p class="directory-use"><strong>Use case</strong> <%= useCase %></p>
+      </div>
+    </li>
+  <% }); %>
+</ul>
