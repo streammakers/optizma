@@ -63,14 +63,37 @@ const services = [
 
 const contactFields = { name: 100, email: 254, company: 150, interest: 40, message: 3000 };
 
+const plans = [
+  {
+    id: 'diagnostic', name: 'Diagnostic', price: '$1,500', timeline: '1–2 weeks',
+    description: 'Define one decision and find out whether your data can support a model.',
+    deliverables: ['Stakeholder working session', 'Data and assumptions review', 'Decision brief and next steps'],
+  },
+  {
+    id: 'model-pilot', name: 'Model Pilot', price: '$5,500', timeline: '3–5 weeks', featured: true,
+    description: 'Test one model against your current approach before committing to a rollout.',
+    deliverables: ['Working prototype for one use case', 'Baseline and scenario comparison', 'Results review and pilot handoff'],
+  },
+  {
+    id: 'implementation', name: 'Implementation', price: '$15,000', timeline: '6–10 weeks',
+    description: 'Put a validated model into a workflow your team can run and maintain.',
+    deliverables: ['Production-ready model for an agreed workflow', 'Integration and acceptance testing', 'Documentation and team training'],
+  },
+  {
+    id: 'advisory', name: 'Ongoing Advisory', price: null, timeline: 'Monthly or project-based',
+    description: 'Get recurring quantitative support across decisions, teams, or models.',
+    deliverables: ['Agreed review cadence and priorities', 'Model monitoring and recalibration', 'Scenario analysis and decision support'],
+  },
+];
+
 app.set('view engine', 'ejs');
 app.set('views', path.join(__dirname, 'views'));
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: false, limit: '64kb', parameterLimit: 20 }));
 app.locals.services = services;
 
-function renderContact(res, { form = {}, error = '', sent = false } = {}) {
-  res.render('contact', { title: 'Contact | Optizma', page: 'contact', form, error, sent });
+function renderContact(res, { form = {}, error = '', sent = false, plan = null } = {}) {
+  res.render('contact', { title: 'Contact | Optizma', page: 'contact', form, error, sent, plan });
 }
 
 app.get('/', (req, res) => {
@@ -90,8 +113,13 @@ app.get('/about', (_req, res) => {
   res.render('about', { title: 'About | Optizma', page: 'about' });
 });
 
+app.get('/pricing', (_req, res) => {
+  res.render('pricing', { title: 'Pricing | Optizma', page: 'pricing', plans });
+});
+
 app.get('/contact', (req, res) => {
-  renderContact(res, { sent: req.query.sent === '1' });
+  const plan = plans.find(({ id }) => id === req.query.plan);
+  renderContact(res, { sent: req.query.sent === '1', plan });
 });
 
 app.post('/contact', (req, res) => {
@@ -106,14 +134,15 @@ app.post('/contact', (req, res) => {
   const tooLong = Object.entries(contactFields).some(([field, limit]) => form[field].length > limit);
   const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email);
   const validInterest = services.some(({ id }) => id === form.interest);
+  const plan = plans.find(({ id }) => id === req.body?.plan);
 
   if (missingField || tooLong || !validEmail || !validInterest) {
     res.status(400);
-    return renderContact(res, { form, error: 'Check your name, email, area of interest, and message, then try again. Please stay within the field limits.' });
+    return renderContact(res, { form, plan, error: 'Check your name, email, area of interest, and message, then try again. Please stay within the field limits.' });
   }
 
   // Starter behavior: submissions appear in the terminal running the server.
-  console.log('Optizma contact submission:', JSON.stringify(form));
+  console.log('Optizma contact submission:', JSON.stringify(plan ? { ...form, plan: plan.id } : form));
 
   // Redirect so refreshing the confirmation page does not resubmit the form.
   res.redirect(303, '/contact?sent=1#contact');

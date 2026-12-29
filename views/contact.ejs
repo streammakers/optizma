@@ -25,6 +25,10 @@
         </div>
         <form class="contact-form editorial-contact-form" method="post" action="/contact#contact">
           <h3>Request a consultation</h3>
+          <% if (plan) { %>
+            <input type="hidden" name="plan" value="<%= plan.id %>">
+            <p class="contact-plan"><strong><%= plan.name %></strong> <a class="text-link" href="/pricing#plans">Compare plans</a></p>
+          <% } %>
           <% if (sent) { %>
             <p class="form-notice form-success" role="status">Thank you for contacting Optizma. Your message was received.</p>
           <% } %>

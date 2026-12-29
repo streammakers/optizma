@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<%- include('partials/head') %>
+<body class="antialiased optizma-page pricing-page">
+  <%- include('partials/navbar') %>
+  <main id="main-content" tabindex="-1">
+    <section class="pricing-hero" aria-labelledby="pricing-title">
+      <div class="shell pricing-heading">
+        <h1 id="pricing-title">Pricing for quantitative consulting.</h1>
+        <p>Start with a diagnostic, test one model, or bring a validated model into your team’s workflow.</p>
+      </div>
+    </section>
+
+    <section class="pricing-comparison shell" id="plans" aria-label="Compare consulting plans">
+      <div class="pricing-plans">
+        <% plans.forEach((plan) => { %>
+          <article class="pricing-plan<%= plan.featured ? ' pricing-plan-featured' : '' %>" aria-labelledby="plan-<%= plan.id %>">
+            <h2 id="plan-<%= plan.id %>"><%= plan.name %></h2>
+            <p class="pricing-summary"><%= plan.description %></p>
+            <p class="pricing-price<%= plan.price ? '' : ' pricing-price-quote' %>">
+              <strong><%= plan.price || 'Custom quote' %></strong>
+              <% if (plan.price) { %><span>Starting price in USD</span><% } else { %><span>Based on scope and cadence</span><% } %>
+            </p>
+            <p class="pricing-timeline"><%= plan.timeline %></p>
+            <ul class="pricing-deliverables">
+              <% plan.deliverables.forEach((deliverable) => { %>
+                <li><span aria-hidden="true">✓</span><%= deliverable %></li>
+              <% }); %>
+            </ul>
+            <a class="button <%= plan.featured ? 'button-primary' : 'button-secondary' %>" href="/contact?plan=<%= plan.id %>#contact">Discuss <%= plan.name %> <span aria-hidden="true">↗</span></a>
+          </article>
+        <% }); %>
+      </div>
+      <p class="pricing-note">Prices and timelines are indicative. We confirm scope, deliverables, fees, and schedule in a proposal after the consultation.</p>
+    </section>
+
+    <section class="section faq-section pricing-faq" aria-labelledby="pricing-faq-title">
+      <div class="shell faq-layout">
+        <div class="section-heading faq-intro">
+          <h2 id="pricing-faq-title">Before you choose a plan</h2>
+          <a class="text-link faq-contact" href="/contact">Talk through your project <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="faq-list" data-faq>
+          <details open>
+            <summary>What affects the final price?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>We consider data readiness, the number of decisions and scenarios to model, and the level of integration or training your team needs.</p>
+          </details>
+          <details>
+            <summary>Can we start with one site or one dataset?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Yes. A Diagnostic or Model Pilot can focus on a single site, portfolio segment, or planning cycle. If the results support expanding the work, we can scope the next phase separately.</p>
+          </details>
+          <details>
+            <summary>Can you review a model we already use?<span class="faq-icon" aria-hidden="true"></span></summary>
+            <p>Yes. We can review its assumptions, compare results with recent data, and identify where it needs recalibration or changes to the way it is used.</p>
+          </details>
+        </div>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>
