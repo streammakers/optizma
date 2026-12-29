@@ -1,0 +1,52 @@
+<%
+  const demand = 60;
+  const allocation = demand / 2;
+  const score = 2 * allocation ** 2;
+%>
+<figure class="allocation-model" data-allocation-model>
+  <figcaption class="allocation-caption">
+    <div>
+      <h3>Allocate capacity across two sites</h3>
+      <p>When both sites have the same rising cost, splitting demand evenly minimizes the total.</p>
+    </div>
+    <span class="mono" aria-label="Minimize x squared plus y squared">min (x² + y²)</span>
+  </figcaption>
+
+  <svg class="allocation-plot" viewBox="0 0 520 306" aria-hidden="true" focusable="false">
+    <svg x="47" y="20" width="453" height="230" viewBox="0 0 100 100" preserveAspectRatio="none" data-allocation-viewport>
+      <% for (let tick = 0; tick <= 100; tick += 20) { %>
+        <path class="allocation-grid" d="M<%= tick %> 0V100M0 <%= tick %>H100"/>
+      <% } %>
+      <polygon class="allocation-feasible" data-allocation-feasible points="0,0 100,0 100,100 <%= demand %>,100 0,<%= 100 - demand %>"/>
+      <% [20, 40, 60, 80, 100, 120].forEach((radius) => { %>
+        <circle class="allocation-contour" cx="0" cy="100" r="<%= radius %>"/>
+      <% }); %>
+      <circle class="allocation-cost" data-allocation-cost cx="0" cy="100" r="<%= Math.sqrt(score) %>"/>
+      <path class="allocation-limit" data-allocation-limit d="M0 <%= 100 - demand %>L<%= demand %> 100"/>
+      <path class="allocation-guide" data-allocation-guide d="M0 <%= 100 - allocation %>H<%= allocation %>V100"/>
+    </svg>
+    <path class="allocation-axis" d="M47 20V250H500"/>
+    <g class="allocation-axis-label mono">
+      <% [0, 20, 40, 60, 80, 100].forEach((tick) => { %>
+        <text x="<%= 47 + tick * 4.53 %>" y="271" text-anchor="middle"><%= tick %></text>
+        <% if (tick > 0) { %><text x="35" y="<%= 255 - tick * 2.3 %>" text-anchor="end"><%= tick %></text><% } %>
+      <% }); %>
+      <text x="499" y="299" text-anchor="end">Site A · x</text>
+      <text x="47" y="14">Site B · y</text>
+    </g>
+    <circle class="allocation-point" data-allocation-point cx="<%= 47 + allocation * 4.53 %>" cy="<%= 250 - allocation * 2.3 %>" r="5"/>
+  </svg>
+
+  <ul class="allocation-legend" aria-label="Chart legend">
+    <li><i aria-hidden="true"></i> Feasible allocations</li>
+    <li><i aria-hidden="true"></i> Demand boundary</li>
+    <li><i aria-hidden="true"></i> Minimum cost</li>
+  </ul>
+
+  <div class="allocation-control" data-allocation-control hidden>
+    <label for="allocation-demand">Demand to cover</label>
+    <input id="allocation-demand" data-allocation-demand type="range" min="40" max="100" value="<%= demand %>" step="10" aria-describedby="allocation-result">
+    <span class="allocation-demand mono" data-allocation-demand-value aria-hidden="true"><%= demand %> units</span>
+  </div>
+  <output class="allocation-result mono" id="allocation-result" for="allocation-demand" aria-live="polite" aria-atomic="true"><%= demand %> units → <%= allocation %> at each site · Cost score <%= score.toLocaleString('en-US') %></output>
+</figure>

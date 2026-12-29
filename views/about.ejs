@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<%- include('partials/head') %>
+<body class="antialiased optizma-page about-page">
+  <%- include('partials/navbar') %>
+  <%
+    const disciplines = [
+      { name: 'Mathematicians', area: 'optimization-theory', description: 'Turn business rules into mathematical models so teams can see which decisions are feasible and what each one costs.' },
+      { name: 'Statisticians', area: 'statistics', description: 'Separate signal from noise, quantify uncertainty, and test how well a model performs on data it has never seen.' },
+      { name: 'Actuaries', area: 'actuarial-science', description: 'Translate uncertain future obligations into financial estimates that teams can use for pricing, reserves, and capital planning.' },
+    ];
+    const benchmarks = [
+      ['30%+', 'Avg. Cost Reduction'], ['99.2%', 'Model Accuracy'], ['50+', 'Systems Optimized'], ['4', 'Core Disciplines'],
+    ];
+  %>
+  <main id="main-content" tabindex="-1">
+    <section class="section editorial-section editorial-pillars" id="expertise" tabindex="-1" aria-labelledby="about">
+      <div class="shell expertise-layout">
+        <div class="expertise-copy">
+          <div class="section-heading">
+            <h1 id="about" tabindex="-1">Three complementary perspectives</h1>
+            <p>Mathematical modeling, statistical evidence, and actuarial judgment come together around the decision your team needs to make.</p>
+          </div>
+          <ol class="pillar-rows">
+            <% disciplines.forEach(({ name, area, description }) => { %>
+              <li>
+                <a class="pillar-row" href="/services#<%= area %>">
+                  <h3><%= name %></h3>
+                  <span class="pillar-arrow" aria-hidden="true">↗</span>
+                  <p><%= description %></p>
+                </a>
+              </li>
+            <% }); %>
+          </ol>
+        </div>
+        <div class="expertise-model"><%- include('partials/editorial-hero-graph') %></div>
+      </div>
+    </section>
+
+    <section class="editorial-impact" aria-labelledby="impact-title">
+      <div class="shell">
+        <h2 id="impact-title">Impact in numbers</h2>
+        <dl class="impact-strip">
+          <% benchmarks.forEach(([value, label]) => { %>
+            <div><dt><%= label %></dt><dd><%= value %></dd></div>
+          <% }); %>
+        </dl>
+        <p class="benchmark-note">The first three figures are examples of how impact can be reported. Optizma’s service catalog spans four core disciplines.</p>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

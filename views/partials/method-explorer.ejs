@@ -1,0 +1,67 @@
+<%
+  const examples = {
+    'operations-research': {
+      image: 'operations-routes',
+      alt: 'A transport network with delivery paths and connected stops.',
+      question: 'Which depot should serve each delivery?',
+      example: 'Assign shipments to depots by lane cost, dock capacity, and promised delivery windows. Compare alternate routes before changing the dispatch plan.',
+      method: 'Transportation & Assignment',
+    },
+    'optimization-theory': {
+      image: 'optimization-model-art',
+      alt: 'A three-dimensional objective surface alongside a contour plot.',
+      question: 'Where can we cut energy use and maintain quality?',
+      example: 'Compare feasible operating settings for an industrial process. Use the model to find lower-energy settings that still meet output and quality requirements.',
+      method: 'Convex & Non-Convex Optimization',
+    },
+    statistics: {
+      image: 'statistics-forecast',
+      alt: 'A forecast plot with a shaded range of possible outcomes.',
+      question: 'How many people should we schedule next month?',
+      example: 'Forecast call volumes by hour. Use the forecast range to set a base staffing plan and decide when extra cover is needed.',
+      method: 'Time Series Forecasting',
+    },
+    'actuarial-science': {
+      image: 'actuarial-risk',
+      alt: 'A loss distribution with a highlighted tail for high-loss outcomes.',
+      question: 'How much could a bad claims year cost?',
+      example: 'Model how claim frequency, severity, and clustering affect annual losses. Compare typical outcomes with high-loss scenarios to inform capital planning.',
+      method: 'Stochastic Risk Modeling',
+    },
+  };
+%>
+<section class="atlas-methods" id="methods" aria-labelledby="atlas-methods-title" data-method-explorer>
+  <div class="shell">
+    <div class="atlas-methods-intro">
+      <div>
+        <h2 id="atlas-methods-title">Explore our methods.</h2>
+        <p>Choose a discipline to see the decisions it can help your team make.</p>
+      </div>
+      <a class="text-link" href="/services">Browse all methods <span aria-hidden="true">&#8599;</span></a>
+    </div>
+
+    <div class="atlas-methods-tabs" role="tablist" aria-label="Consulting disciplines" data-method-tabs hidden>
+      <% services.forEach(({ id, name }, index) => { %>
+        <button type="button" role="tab" id="method-tab-<%= id %>" aria-controls="method-panel-<%= id %>" aria-selected="<%= index === 0 %>" tabindex="<%= index === 0 ? 0 : -1 %>"><%= name %></button>
+      <% }); %>
+    </div>
+
+    <% services.forEach(({ id, name, topics }) => { %>
+      <% const { image, alt, question, example, method } = examples[id]; %>
+      <article class="atlas-method" id="method-panel-<%= id %>" aria-labelledby="method-question-<%= id %>" data-method-panel>
+        <figure class="atlas-method-visual">
+          <img src="/images/<%= image %>.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="<%= alt %>">
+        </figure>
+        <div class="atlas-method-copy">
+          <p class="atlas-method-discipline"><%= name %></p>
+          <h3 id="method-question-<%= id %>"><%= question %></h3>
+          <p class="atlas-method-example"><%= example %></p>
+          <div class="atlas-method-meta">
+            <span><%= method %></span>
+            <a class="text-link" href="/services#<%= id %>">View all <%= topics.length %> methods <span aria-hidden="true">&#8599;</span></a>
+          </div>
+        </div>
+      </article>
+    <% }); %>
+  </div>
+</section>

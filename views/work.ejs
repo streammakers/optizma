@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+<%- include('partials/head') %>
+<body class="antialiased optizma-page work-page">
+  <%- include('partials/navbar') %>
+  <%
+    const steps = [
+      ['Problem Formulation', 'We work with the people who make the decision to define objectives, constraints, and the baseline the solution must beat.', ['Decision brief', 'Success measures', 'Data and constraint inventory']],
+      ['Mathematical Modeling', 'We translate the decision into variables, relationships, and measurable trade-offs. We agree on what the model needs to represent and how to validate it.', ['Model specification', 'Assumptions register', 'Validation plan']],
+      ['Algorithm & Computation', 'We solve representative scenarios, compare against the baseline, and stress-test the assumptions most likely to change the decision.', ['Working prototype', 'Sensitivity analysis', 'Benchmark results']],
+      ['Deployment & Impact', 'We fit the output into the day-to-day workflow and agree on how to monitor performance, handle exceptions, and maintain the model.', ['Deployment handoff', 'Operating playbook', 'Monitoring plan']],
+    ];
+    const cases = [
+      { title: 'Supply Chain Route Optimization', metric: '−24%', measure: 'fuel cost', problem: 'A regional distributor planned routes manually, leaving vehicles underfilled and driving extra miles across overlapping territories.', method: 'A capacitated vehicle-routing model compared dispatch plans with the same orders, vehicle limits, and delivery windows.', outcome: 'The modeled plan spent 24% less on fuel than the baseline while meeting the same delivery windows.', visual: 'route-case' },
+      { title: 'Insurance Claims Risk & Reserving Model', metric: '−18%', measure: 'back-test error', problem: 'A multiline insurer needed a more reliable estimate of outstanding claims after its portfolio mix changed.', method: 'Claims triangles and simulated loss development were used to compare reserve estimates across lines and accident years.', outcome: 'The illustrative model reduced reserve forecast error by 18% in a back-test on held-out accident years.', visual: 'reserving-case' },
+      { title: 'Hospital ER Queuing & Staffing Simulation', metric: '−21%', measure: 'median wait', problem: 'An emergency department faced a late-afternoon queue even though total staffing met its daily plan.', method: 'A discrete-event model replayed arrival patterns and treatment times to compare staggered staffing changes.', outcome: 'The simulated schedule reduced median wait by 21% with the same total staff hours.', visual: 'hospital-case' },
+    ];
+    const industries = [
+      { id: 'finance', name: 'Finance & Insurance', description: 'Model portfolio risk, estimate claims reserves, and test pricing and capital decisions under stress.', example: 'Estimate a range of unpaid claims under different assumptions about how quickly losses develop.', service: 'actuarial-science', method: 'Explore actuarial modeling', alt: 'Risk analysts reviewing charts in a window-lit office' },
+      { id: 'logistics', name: 'Logistics & Supply Chain', description: 'Plan routes, inventory, and network capacity around service commitments and operating costs.', example: 'Compare delivery routes that meet time windows and vehicle limits at the lowest feasible fuel cost.', service: 'operations-research', method: 'Explore operations research', alt: 'Freight containers and loading lanes at a logistics terminal' },
+      { id: 'healthcare', name: 'Healthcare', description: 'Evaluate patient flow, appointment scheduling, and staffing plans against demand and capacity.', example: 'Simulate peak arrivals and compare staffing patterns before changing an emergency department schedule.', service: 'operations-research', method: 'Explore simulation methods', alt: 'Hospital staff reviewing a schedule at an operations desk' },
+      { id: 'energy', name: 'Energy & Utilities', description: 'Forecast demand and optimize dispatch, maintenance, and investment amid uncertain prices and loads.', example: 'Plan day-ahead generation while accounting for variability in renewable output and demand.', service: 'optimization-theory', method: 'Explore optimization', alt: 'Wind turbines and solar panels across a green energy site' },
+      { id: 'manufacturing', name: 'Manufacturing', description: 'Schedule production, manage bottlenecks, and compare inventory policies across plants.', example: 'Sequence production runs around tooling changes and labor limits so priority orders finish on time.', service: 'optimization-theory', method: 'Explore scheduling methods', alt: 'Robotic workstations and conveyors on an industrial assembly line' },
+      { id: 'technology', name: 'Technology & SaaS', description: 'Forecast demand, prioritize retention, and allocate infrastructure capacity against reliability targets.', example: 'Predict usage by hour and region to plan capacity for peak traffic.', service: 'statistics', method: 'Explore forecasting', alt: 'Engineer checking equipment between racks in a data center' },
+    ];
+  %>
+  <main id="main-content" tabindex="-1">
+    <section class="section page-intro" aria-labelledby="work-title">
+      <div class="shell hero-layout">
+        <div>
+          <div class="section-heading">
+            <h1 id="work-title">From model to measurable decisions.</h1>
+            <p>See how we formulate a problem, test a model, and put the results to work across industries.</p>
+          </div>
+          <div class="actions">
+            <a class="text-link" href="#process">How we work</a>
+            <a class="text-link" href="#case-studies">Case studies</a>
+            <a class="text-link" href="#industries">Industries</a>
+          </div>
+        </div>
+        <%- include('partials/objective-surface') %>
+      </div>
+    </section>
+
+    <section class="section process-section" id="process" tabindex="-1" aria-labelledby="process-title">
+      <div class="shell process-layout">
+        <div class="section-heading process-heading">
+          <h2 id="process-title">How we work</h2>
+          <p>Every engagement moves from a well-defined decision to a solution your team can use and measure.</p>
+        </div>
+        <ol class="process-timeline" data-process-timeline>
+          <% steps.forEach(([name, description, deliverables], index) => { %>
+            <li>
+              <span class="process-node mono" aria-hidden="true">0<%= index + 1 %></span>
+              <div class="process-step">
+                <h3><%= name %></h3>
+                <p><%= description %></p>
+                <ul class="timeline-deliverables" aria-label="Deliverables">
+                  <% deliverables.forEach((deliverable) => { %><li><%= deliverable %></li><% }); %>
+                </ul>
+              </div>
+            </li>
+          <% }); %>
+        </ol>
+      </div>
+    </section>
+
+    <section class="section editorial-section editorial-cases" id="case-studies" tabindex="-1" aria-labelledby="case-title">
+      <div class="shell">
+        <div class="section-heading">
+          <h2 id="case-title">What the work looks like</h2>
+          <p>Three illustrative engagements show how a model changes a decision and how to measure the result against a baseline.</p>
+        </div>
+        <div class="case-spreads">
+          <% cases.forEach(({ title, metric, measure, problem, method, outcome, visual }) => { %>
+            <article class="case-spread" id="<%= visual %>">
+              <img src="/images/<%= visual %>.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
+              <div class="case-story">
+                <h3><%= title %></h3>
+                <p class="case-metric"><strong><%= metric %></strong> <span><%= measure %></span></p>
+                <p><%= problem %> <%= method %></p>
+                <p><%= outcome %></p>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+
+    <section class="section editorial-section industries-section" id="industries" aria-labelledby="industries-title">
+      <div class="shell industry-explorer" data-industry-explorer>
+        <div class="industry-navigation">
+          <div class="section-heading">
+            <h2 id="industries-title">Industries we serve</h2>
+            <p>We adapt the model to the constraints, decision cycles, and measures of success in your industry.</p>
+          </div>
+          <nav class="industry-choices" aria-label="Explore industries">
+            <% industries.forEach(({ id, name }) => { %>
+              <a class="industry-choice" id="industry-choice-<%= id %>" href="#industry-<%= id %>" data-industry-choice>
+                <span><%= name %></span><span class="industry-choice-arrow" aria-hidden="true">↗</span>
+              </a>
+            <% }); %>
+          </nav>
+        </div>
+        <div class="industry-panels">
+          <% industries.forEach(({ id, name, description, example, service, method, alt }) => { %>
+            <article class="industry-panel" id="industry-<%= id %>" data-industry-panel>
+              <div class="industry-photo">
+                <img src="/images/industry-<%= id %>.webp" width="1280" height="853" alt="<%= alt %>" loading="lazy">
+                <h3><%= name %></h3>
+              </div>
+              <div class="industry-summary">
+                <p class="industry-description"><%= description %></p>
+                <div class="industry-example">
+                  <p><strong>Example application</strong> <%= example %></p>
+                  <a class="text-link" href="/services#<%= service %>"><%= method %> <span aria-hidden="true">↗</span></a>
+                </div>
+              </div>
+            </article>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

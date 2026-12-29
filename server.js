@@ -69,16 +69,29 @@ app.use(express.static(path.join(__dirname, 'public')));
 app.use(express.urlencoded({ extended: false, limit: '64kb', parameterLimit: 20 }));
 app.locals.services = services;
 
-function renderHome(res, { form = {}, error = '', sent = false } = {}) {
-  res.render('index', { title: 'Optizma | Quantitative Consulting', page: 'home', form, error, sent });
+function renderContact(res, { form = {}, error = '', sent = false } = {}) {
+  res.render('contact', { title: 'Contact | Optizma', page: 'contact', form, error, sent });
 }
 
 app.get('/', (req, res) => {
-  renderHome(res, { sent: req.query.contact === 'sent' });
+  if (req.query.contact === 'sent') return res.redirect('/contact?sent=1#contact');
+  res.render('index', { title: 'Optizma | Quantitative Consulting', page: 'home' });
 });
 
 app.get('/services', (_req, res) => {
   res.render('services', { title: 'Services | Optizma', page: 'services' });
+});
+
+app.get('/work', (_req, res) => {
+  res.render('work', { title: 'Our Work | Optizma', page: 'work' });
+});
+
+app.get('/about', (_req, res) => {
+  res.render('about', { title: 'About | Optizma', page: 'about' });
+});
+
+app.get('/contact', (req, res) => {
+  renderContact(res, { sent: req.query.sent === '1' });
 });
 
 app.post('/contact', (req, res) => {
@@ -96,14 +109,14 @@ app.post('/contact', (req, res) => {
 
   if (missingField || tooLong || !validEmail || !validInterest) {
     res.status(400);
-    return renderHome(res, { form, error: 'Check your name, email, area of interest, and message, then try again. Please stay within the field limits.' });
+    return renderContact(res, { form, error: 'Check your name, email, area of interest, and message, then try again. Please stay within the field limits.' });
   }
 
   // Starter behavior: submissions appear in the terminal running the server.
   console.log('Optizma contact submission:', JSON.stringify(form));
 
   // Redirect so refreshing the confirmation page does not resubmit the form.
-  res.redirect(303, '/?contact=sent#contact');
+  res.redirect(303, '/contact?sent=1#contact');
 });
 
 app.listen(port, () => {

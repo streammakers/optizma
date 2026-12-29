@@ -1,0 +1,103 @@
+<%
+  const palette = ['#6be5b5', '#8ca7f2', '#f7b971', '#e188a5', '#72c9e9', '#c5db77', '#c0a4ed'];
+  const figures = ['wave', 'orbit', 'heat', 'network', 'surface', 'scatter', 'contours', 'probability', 'spectrum', 'vectors', 'formula'];
+  const formulas = ['Ax ≤ b', 'ŷ = β₀ + β₁x', 'P(X ≥ x)', 'min cᵀx', 'σ² = Var(X)', 'E[X] = μ', 'z = x² + y²', '∇f(x) = 0'];
+  const series = (count, point) => Array.from({ length: count }, (_, i) => point(i).map(value => value.toFixed(1)).join(',')).join(' ');
+  const orbit = (a, b, phase) => series(101, i => {
+    const t = i * Math.PI / 50;
+    return [43 + 34 * Math.sin(a * t + phase), 36 + 27 * Math.sin(b * t)];
+  });
+  const network = [[10, 43], [20, 18], [28, 57], [37, 31], [45, 49], [52, 14], [62, 31], [67, 58], [77, 20]];
+  const edges = [[0, 1], [0, 2], [0, 3], [1, 3], [1, 5], [2, 3], [2, 4], [2, 7], [3, 4], [3, 5], [3, 6], [4, 6], [4, 7], [5, 6], [5, 8], [6, 7], [6, 8], [7, 8]];
+%>
+<svg class="math-atlas" viewBox="0 0 1536 820" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+  <defs>
+    <g id="atlas-grid" fill="none" stroke="currentColor" stroke-opacity=".23" stroke-width=".65">
+      <path d="M8 15H78M8 31H78M8 47H78M8 63H78M9 9V64M26 9V64M43 9V64M60 9V64M77 9V64"/>
+    </g>
+    <g id="atlas-wave" fill="none" stroke="currentColor">
+      <use href="#atlas-grid"/>
+      <path d="M8 49L17 42 22 48 28 32 33 41 38 36 45 48 50 26 55 32 60 17 65 28 77 12" stroke-width="1.4"/>
+      <path d="M8 52Q26 37 40 42T77 23" stroke-opacity=".65" stroke-dasharray="2 3"/>
+    </g>
+    <g id="atlas-orbit" fill="none" stroke="currentColor">
+      <polyline points="<%= orbit(3, 2, Math.PI / 4) %>" stroke-width=".85"/>
+      <polyline points="<%= orbit(5, 4, 0.4) %>" stroke-width=".55" opacity=".52"/>
+    </g>
+    <g id="atlas-heat" fill="currentColor">
+      <% for (let row = 0; row < 7; row += 1) { %>
+        <% for (let col = 0; col < 9; col += 1) { %>
+          <rect x="<%= 9 + col * 8 %>" y="<%= 10 + row * 7.5 %>" width="6.6" height="6.1" rx=".55" opacity="<%= (0.14 + 0.84 * Math.abs(Math.sin(col * 0.81 + row * 0.47) * Math.cos(row * 0.75 - col * 0.22))).toFixed(2) %>"/>
+        <% } %>
+      <% } %>
+    </g>
+    <g id="atlas-network" stroke="currentColor" fill="currentColor">
+      <% edges.forEach(([a, b]) => { %><path d="M<%= network[a].join(' ') %>L<%= network[b].join(' ') %>" stroke-opacity=".47" stroke-width=".75"/><% }); %>
+      <% network.forEach(([x, y], i) => { %><circle cx="<%= x %>" cy="<%= y %>" r="<%= i % 3 === 0 ? 2.8 : 1.65 %>" stroke="none"/><% }); %>
+    </g>
+    <g id="atlas-surface" fill="none" stroke="currentColor" stroke-width=".78">
+      <% const view = (x, y) => [43 + 15 * (x - y), 37 + 7 * (x + y) - 7 * (0.65 * x * x - 0.6 * y * y)]; %>
+      <% for (let i = 0; i < 9; i += 1) { const line = (i - 4) / 3; %>
+        <polyline points="<%= series(19, j => view(line, (j - 9) / 7)) %>"/>
+        <polyline points="<%= series(19, j => view((j - 9) / 7, line)) %>" opacity=".55"/>
+      <% } %>
+    </g>
+    <g id="atlas-scatter" fill="currentColor">
+      <use href="#atlas-grid"/>
+      <path d="M9 57L78 17" stroke="currentColor" stroke-opacity=".66" stroke-dasharray="3 3"/>
+      <% for (let i = 0; i < 22; i += 1) { %>
+        <circle cx="<%= 11 + i * 3.05 %>" cy="<%= (55 - i * 1.65 + 9 * Math.sin(i * 2.4)).toFixed(1) %>" r="<%= i % 4 === 0 ? 1.9 : 1.2 %>" opacity="<%= i % 3 === 0 ? '.92' : '.52' %>"/>
+      <% } %>
+    </g>
+    <g id="atlas-contours" fill="none" stroke="currentColor" stroke-width=".8">
+      <% for (let i = 1; i <= 7; i += 1) { %>
+        <polyline points="<%= series(57, j => {
+          const angle = j * Math.PI / 28;
+          const radius = i * 4.7 + 2.1 * Math.sin(3 * angle + i * 0.22);
+          return [42 + radius * Math.cos(angle), 35 + radius * 0.76 * Math.sin(angle)];
+        }) %>" opacity="<%= (1 - i * 0.085).toFixed(2) %>"/>
+      <% } %>
+      <circle cx="42" cy="35" r="2" fill="currentColor"/>
+    </g>
+    <g id="atlas-probability" fill="none" stroke="currentColor">
+      <use href="#atlas-grid"/>
+      <path d="M8 62C22 61 22 15 42 15S62 61 78 62Z" fill="currentColor" fill-opacity=".22" stroke-width="1.2"/>
+      <path d="M56 37V62" stroke-dasharray="2 3"/>
+    </g>
+    <g id="atlas-spectrum" fill="currentColor">
+      <% for (let i = 0; i < 17; i += 1) { const bar = 6 + 47 * Math.abs(Math.sin(i * 1.49) * Math.cos(i * 0.28)); %>
+        <rect x="<%= 9 + i * 4.15 %>" y="<%= (62 - bar).toFixed(1) %>" width="2.9" height="<%= bar.toFixed(1) %>" opacity="<%= (0.34 + (i % 5) * 0.13).toFixed(2) %>"/>
+      <% } %>
+      <path d="M8 63H78" stroke="currentColor" stroke-opacity=".5"/>
+    </g>
+    <g id="atlas-vectors" stroke="currentColor" fill="none" stroke-width=".85">
+      <% for (let row = -2; row <= 2; row += 1) { %>
+        <% for (let col = -2; col <= 2; col += 1) { %>
+          <path d="M-5 0H5L2 -2M5 0L2 2" transform="translate(<%= 43 + col * 13 %> <%= 36 + row * 11 %>) rotate(<%= Math.atan2(row, col) * 180 / Math.PI + 85 %>)" opacity="<%= 0.5 + (Math.abs(row) + Math.abs(col)) * 0.1 %>"/>
+        <% } %>
+      <% } %>
+    </g>
+  </defs>
+  <% for (let row = 0; row < 10; row += 1) { %>
+    <% for (let col = 0; col < 18; col += 1) {
+      const index = row * 18 + col;
+      const figure = figures[(col * 7 + row * 4 + Math.floor(index / 5)) % figures.length];
+      const tint = palette[(col * 3 + row * 2 + Math.floor(index / 11)) % palette.length];
+      const scale = (0.76 + (index * 13 % 7) * 0.045).toFixed(2);
+      const x = col * 86 + (row % 2 ? -29 : 8) + (index * 7 % 10);
+      const y = row * 82 + 5 + (index * 11 % 15);
+    %>
+      <g color="<%= tint %>" opacity="<%= (0.48 + (index * 17 % 9) * 0.055).toFixed(2) %>" transform="translate(<%= x %> <%= y %>) scale(<%= scale %>)">
+        <% if (index % 5 === 0) { %>
+          <rect x="3" y="3" width="79" height="65" rx="4" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-opacity=".18" stroke-width=".65"/>
+        <% } %>
+        <% if (figure === 'formula') { %>
+          <path d="M11 15H55M11 22H36M11 53H73M11 60H48" stroke="currentColor" stroke-opacity=".42" fill="none"/>
+          <text x="11" y="42" fill="currentColor" font-size="9" font-family="monospace"><%= formulas[index % formulas.length] %></text>
+        <% } else { %>
+          <use href="#atlas-<%= figure %>"/>
+        <% } %>
+      </g>
+    <% } %>
+  <% } %>
+</svg>

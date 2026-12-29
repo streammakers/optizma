@@ -1,0 +1,49 @@
+<%
+  // Project samples of a convex quadratic into an isometric view.
+  const samples = Array.from({ length: 19 }, (_, index) => (index - 9) / 6);
+  const objective = (x, y) => x * x + 2 * y * y;
+  const project = (x, y, z = objective(x, y)) => [
+    (310 + 82 * (x - y)).toFixed(1),
+    (202 + 24 * (x + y) - 16 * z).toFixed(1),
+  ];
+  const mesh = samples.map(x => samples.map(y => project(x, y).join(',')).join(' '))
+    .concat(samples.map(y => samples.map(x => project(x, y).join(',')).join(' ')));
+  const contours = [0.25, 0.65, 1.25, 2.1].map(level =>
+    Array.from({ length: 57 }, (_, index) => {
+      const angle = index * Math.PI / 28;
+      return project(Math.sqrt(level) * Math.cos(angle), Math.sqrt(level / 2) * Math.sin(angle), -1.75).join(',');
+    }).join(' '));
+  const [centerX, centerY] = project(0, 0);
+  const [, floorY] = project(0, 0, -1.75);
+%>
+<figure class="objective-surface">
+  <svg viewBox="0 0 620 330" role="img" aria-labelledby="surface-title surface-description">
+    <title id="surface-title">A convex optimization surface</title>
+    <desc id="surface-description">A wireframe plot of x squared plus twice y squared, with a marked minimum at the origin and contour lines on the plane below.</desc>
+    <defs>
+      <linearGradient id="surface-mesh" x1="0" x2="0.86" y1="1" y2="0">
+        <stop stop-color="#3ad8a5"/>
+        <stop offset=".64" stop-color="#83e8c0"/>
+        <stop offset="1" stop-color="#d5f67d"/>
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke="#58796b" stroke-width="1">
+      <polygon points="<%= [[-1.75, -1.75], [1.75, -1.75], [1.75, 1.75], [-1.75, 1.75]].map(([x, y]) => project(x, y, -1.75).join(',')).join(' ') %>" stroke-opacity=".58"/>
+      <% contours.forEach(points => { %>
+        <polyline points="<%= points %>"/>
+      <% }); %>
+      <path d="M<%= centerX %> <%= centerY %>V<%= floorY %>" stroke="#e4fa94" stroke-dasharray="3 5"/>
+    </g>
+    <g fill="none" stroke="url(#surface-mesh)" stroke-width="1.15" stroke-opacity=".85">
+      <% mesh.forEach(points => { %>
+        <polyline points="<%= points %>"/>
+      <% }); %>
+    </g>
+    <circle cx="<%= centerX %>" cy="<%= centerY %>" r="9" fill="#dcf98e" opacity=".28"/>
+    <circle cx="<%= centerX %>" cy="<%= centerY %>" r="4.5" fill="#e4fa94"/>
+    <path d="M322 203H387L411 225H463" fill="none" stroke="#b5dec7"/>
+    <text x="415" y="217" fill="#ecfaef">Global minimum</text>
+    <text x="415" y="248" fill="#b5dec7">(0, 0, 0)</text>
+  </svg>
+  <figcaption><span>Convex objective surface</span> <span class="mono">f(x, y) = x² + 2y²</span></figcaption>
+</figure>

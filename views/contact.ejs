@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<%- include('partials/head') %>
+<body class="antialiased optizma-page contact-page">
+  <%- include('partials/navbar') %>
+  <%
+    const faqs = [
+      ['How do engagements work?', 'We start with a consultation to understand the decision, current workflow, and success measures. Then we agree on scope, deliverables, and checkpoints for a diagnostic, pilot, or implementation.'],
+      ['What data do you need?', 'It depends on the question. We usually start with historical volumes and outcomes, current costs, and the operating rules teams follow. A representative sample is often enough to scope a first model.'],
+      ['Can you integrate with our existing systems?', 'Yes. We agree on the right handoff for the workflow, from a documented spreadsheet or batch job to an API. We define ownership, validation checks, and how exceptions should be handled.'],
+      ['How do you validate recommendations?', 'We compare against the current baseline, test on held-out or counterfactual scenarios where possible, and check sensitivity to critical assumptions. We document risks and flag decisions that need a pilot.'],
+      ['Can we start with a pilot?', 'Yes. A pilot can cover one site, portfolio segment, or planning cycle. We set the evaluation criteria before building so you can judge whether broader rollout is justified.'],
+    ];
+  %>
+  <main id="main-content" tabindex="-1">
+    <section class="section contact-section" id="contact" tabindex="-1" aria-labelledby="contact-title">
+      <div class="shell contact-layout">
+        <div class="section-heading">
+          <h1 id="contact-title">Let’s work through the decision.</h1>
+          <p>Tell us what you need to decide, where your team is stuck, and what a good outcome looks like. We can use that context to identify the right starting point for a consultation.</p>
+          <dl class="contact-details">
+            <div><dt class="mono">Direct email</dt><dd>consult@optizma.example <small>(placeholder)</small></dd></div>
+            <div><dt class="mono">Response target</dt><dd>Within two business days</dd></div>
+          </dl>
+        </div>
+        <form class="contact-form editorial-contact-form" method="post" action="/contact#contact">
+          <h3>Request a consultation</h3>
+          <% if (sent) { %>
+            <p class="form-notice form-success" role="status">Thank you for contacting Optizma. Your message was received.</p>
+          <% } %>
+          <% if (error) { %>
+            <p class="form-notice form-error" role="alert"><%= error %></p>
+          <% } %>
+          <div class="form-fields">
+            <label for="name">Name
+              <input id="name" name="name" autocomplete="name" maxlength="100" value="<%= form.name || '' %>" required>
+            </label>
+            <label for="email">Email
+              <input id="email" name="email" type="email" autocomplete="email" maxlength="254" value="<%= form.email || '' %>" required>
+            </label>
+            <label for="company">Company <small>(optional)</small>
+              <input id="company" name="company" autocomplete="organization" maxlength="150" value="<%= form.company || '' %>">
+            </label>
+            <label for="interest">Area of interest
+              <select id="interest" name="interest" required>
+                <option value="">Select an area</option>
+                <% services.forEach(({ id, name }) => { %>
+                  <option value="<%= id %>" <% if (form.interest === id) { %>selected<% } %>><%= name %></option>
+                <% }); %>
+              </select>
+            </label>
+          </div>
+          <label for="message">Message
+            <textarea id="message" name="message" rows="5" maxlength="3000" required><%= form.message || '' %></textarea>
+          </label>
+          <button class="button button-primary" type="submit">Send message <span aria-hidden="true">↗</span></button>
+        </form>
+      </div>
+    </section>
+
+    <section class="section faq-section" id="faq" aria-labelledby="faq-title">
+      <div class="shell faq-layout">
+        <div class="section-heading faq-intro">
+          <h2 id="faq-title">Before we get started</h2>
+          <p>What to expect when you bring a decision or an operational problem to Optizma.</p>
+          <a class="text-link faq-contact" href="#contact">Ask us a question <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="faq-list" data-faq>
+          <% faqs.forEach(([question, answer], index) => { %>
+            <details <% if (index === 0) { %>open<% } %>>
+              <summary><span><%= question %></span><span class="faq-icon" aria-hidden="true"></span></summary>
+              <p><%= answer %></p>
+            </details>
+          <% }); %>
+        </div>
+      </div>
+    </section>
+  </main>
+  <%- include('partials/footer') %>
+</body>
+</html>

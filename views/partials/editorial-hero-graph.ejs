@@ -1,7 +1,11 @@
 ﻿<%
+  const isReel = typeof presentation !== 'undefined' && presentation === 'reel';
   const models = [
     {
       name: 'Optimization', engine: 'LP-Solver v4.2', status: 'Converged',
+      tone: 'mint', question: 'Which feasible choice has the lowest cost?',
+      input: 'Decision variable, objective, and feasible bounds.',
+      interpretation: 'Compare the best feasible choice with the baseline before changing the plan.',
       formula: 'min z,  z ≥ 1 ± (x − 2)', access: 'Objective and reference curves with an uncertainty band. The global minimum is at x = 2 and z = 1.',
       y: ['4', '2', '0'], x: ['0', '2', '4'], axis: 'Decision variable', legend: ['Objective', 'Reference', 'Uncertainty band'],
       band: 'M58 45L292 159L526 45L526 75L292 189L58 75Z',
@@ -12,6 +16,9 @@
     },
     {
       name: 'Risk Model', engine: 'Risk simulator', status: 'Run complete',
+      tone: 'gold', question: 'How likely is a loss above the threshold?',
+      input: 'A loss distribution, a baseline, and a threshold.',
+      interpretation: 'The shaded tail shows outcomes that exceed the threshold. Teams can use it to compare scenarios.',
       formula: 'P(L > q) = 1 − Fₗ(q)', access: 'Two loss density curves. The shaded area to the right of the threshold represents tail risk.',
       y: ['0.8', '0.4', '0'], x: ['0', '2', '4'], axis: 'Loss', legend: ['Loss density', 'Baseline', 'Tail risk'],
       band: 'M292 121C343 157 386 180 438 194S493 203 526 206V212H292Z',
@@ -22,6 +29,9 @@
     },
     {
       name: 'Forecasting', engine: 'Forecast model', status: 'Forecast ready',
+      tone: 'blue', question: 'What range of demand should we plan for?',
+      input: 'Historical demand and a 12-period forecast horizon.',
+      interpretation: 'The band widens further out. Plan around a range of demand rather than a single estimate.',
       formula: 'ŷ(t+h) ± 1.96 σₕ', access: 'Forecast and baseline demand curves with a widening prediction interval.',
       y: ['100', '50', '0'], x: ['0', '6', '12'], xPositions: [58, 292, 526], axis: 'Period', legend: ['Forecast', 'Baseline', 'Prediction band'],
       band: 'M58 171C145 159 222 151 292 126S426 54 526 32L526 106C431 114 368 141 292 156S147 172 58 179Z',
@@ -31,8 +41,25 @@
       readouts: [['Horizon', '12 periods'], ['Prediction Band', '95%'], ['Demand Index', '84']],
     },
   ];
+  if (isReel) {
+    models.push({
+      name: 'Delivery Routing', engine: 'Vehicle routing model', status: 'Routes assigned',
+      tone: 'violet', question: 'How should two vehicles divide six delivery stops?',
+      input: 'A shared depot, delivery locations, and vehicle capacity.',
+      interpretation: 'Each vehicle serves three stops and returns to the depot. Planners can compare this assignment against alternatives when capacity or delivery windows change.',
+      formula: 'min Σᵢⱼ cᵢⱼxᵢⱼ',
+      access: 'Two delivery loops share a depot. Route A is solid with round stops. Route B is dashed with square stops.',
+      legend: ['Route A', 'Route B'],
+      routes: [
+        { path: 'M280 126H212V187H111V74H185V44H245V103H280Z', stops: [[212, 187], [111, 74], [245, 44]] },
+        { path: 'M280 126H316V63H417V91H475V169H373V204H349V156H280Z', stops: [[316, 63], [475, 91], [373, 204]] },
+      ],
+      readouts: [['Depot', '1'], ['Vehicles', '2'], ['Delivery stops', '6']],
+    });
+  }
 %>
-<div class="model-workspace" data-model-workspace>
+<div class="<%= isReel ? 'atlas-reel-track' : 'model-workspace' %>" <% if (!isReel) { %>data-model-workspace<% } %>>
+  <% if (!isReel) { %>
   <div class="workspace-topbar mono">
     <span class="workspace-engine">optizma-engine <span aria-hidden="true">//</span> <span data-workspace-engine><%= models[0].engine %></span></span>
     <span class="workspace-status"><span class="workspace-live-dot" aria-hidden="true"></span><span data-workspace-status aria-live="polite"><%= models[0].status %></span></span>
@@ -42,19 +69,49 @@
       <button type="button" data-workspace-choice="<%= index %>" aria-controls="workspace-model-<%= index %>" aria-pressed="<%= index === 0 %>"><%= name %></button>
     <% }); %>
   </div>
+  <% } %>
 
   <% models.forEach((model, index) => { %>
-    <section id="workspace-model-<%= index %>" data-workspace-model data-engine="<%= model.engine %>" data-status="<%= model.status %>" aria-label="<%= model.name %> example" <% if (index !== 0) { %>hidden<% } %>>
+    <section id="workspace-model-<%= index %>" data-workspace-model data-engine="<%= model.engine %>" data-status="<%= model.status %>" aria-label="<%= model.name %> example" <% if (isReel) { %>data-model-tone="<%= model.tone %>" <% if (index === 0) { %>data-reel-current<% } %><% } else if (index !== 0) { %>hidden<% } %>>
+      <% if (isReel) { %>
+        <div class="atlas-model-heading"><h3><%= model.name %></h3><span class="mono"><%= model.engine %></span></div>
+        <div class="atlas-model-viewport" data-model-viewport>
+        <p class="atlas-model-question"><%= model.question %></p>
+        <p class="atlas-model-input"><strong>Inputs</strong> <%= model.input %></p>
+      <% } %>
       <div class="workspace-plot">
         <div class="workspace-formula mono"><span><%= model.formula %></span><small>Illustrative model</small></div>
         <svg class="workspace-chart" viewBox="0 0 560 255" role="img" aria-labelledby="workspace-chart-title-<%= index %>">
           <title id="workspace-chart-title-<%= index %>"><%= model.access %></title>
+          <% if (model.routes) { %>
+          <path class="workspace-chart-grid" d="M59 44H501M59 74H501M59 103H501M59 126H501M59 156H501M59 187H501M59 216H501M85 26V216M111 26V216M147 26V216M185 26V216M212 26V216M245 26V216M280 26V216M316 26V216M349 26V216M373 26V216M417 26V216M450 26V216M475 26V216"/>
+          <g class="workspace-route-overlay">
+            <% model.routes.forEach(({ path, stops }, route) => { %>
+              <g class="workspace-route workspace-route-<%= route %>">
+                <path d="<%= path %>"/>
+                <% stops.forEach(([x, y]) => { %>
+                  <% if (route === 0) { %>
+                    <circle cx="<%= x %>" cy="<%= y %>" r="5"/>
+                  <% } else { %>
+                    <rect x="<%= x - 5 %>" y="<%= y - 5 %>" width="10" height="10"/>
+                  <% } %>
+                <% }); %>
+              </g>
+            <% }); %>
+            <path class="workspace-route-depot" d="M280 117 289 126 280 135 271 126Z"/>
+            <g class="workspace-chart-label mono">
+              <text x="294" y="105">Depot</text>
+              <text x="144" y="241" text-anchor="middle">Route A</text>
+              <text x="415" y="241" text-anchor="middle">Route B</text>
+            </g>
+          </g>
+          <% } else { %>
           <path class="workspace-chart-grid" d="M58 60H526M58 98H526M58 136H526M58 174H526M58 212H526M58 32V212M136 32V212M214 32V212M292 32V212M370 32V212M448 32V212M526 32V212"/>
           <path class="workspace-chart-band" d="<%= model.band %>"/>
           <path class="workspace-chart-axis" d="M58 32V212H526"/>
           <path class="workspace-chart-reference" d="<%= model.reference %>"/>
           <path class="workspace-chart-guide" d="M<%= model.guide %> 36V212"/>
-          <path class="workspace-chart-curve" d="<%= model.curve %>"/>
+          <path class="workspace-chart-curve" <% if (isReel) { %>pathLength="1"<% } %> d="<%= model.curve %>"/>
           <circle class="workspace-chart-halo" cx="<%= model.point[0] %>" cy="<%= model.point[1] %>" r="10"/>
           <circle class="workspace-chart-point" cx="<%= model.point[0] %>" cy="<%= model.point[1] %>" r="4.5"/>
           <g class="workspace-chart-label mono">
@@ -63,6 +120,7 @@
             <text class="workspace-chart-note" x="<%= model.callout[0] %>" y="<%= model.callout[1] %>"><%= model.callout[2] %></text>
             <text x="526" y="251" text-anchor="end"><%= model.axis %></text>
           </g>
+          <% } %>
         </svg>
         <ul class="workspace-legend" aria-label="Chart legend">
           <% model.legend.forEach((label, series) => { %><li class="workspace-legend-<%= series %>"><%= label %></li><% }); %>
@@ -71,6 +129,10 @@
       <dl class="workspace-readouts">
         <% model.readouts.forEach(([label, value]) => { %><div><dt><%= label %></dt><dd><%= value %></dd></div><% }); %>
       </dl>
+      <% if (isReel) { %>
+        <p class="atlas-model-interpretation"><strong>How to read it</strong> <%= model.interpretation %></p>
+        </div>
+      <% } %>
     </section>
   <% }); %>
 </div>
