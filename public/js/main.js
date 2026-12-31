@@ -178,17 +178,90 @@ if (allocationModel) {
   control.hidden = false;
 }
 
-// Reveal each image at its own node as that part of the network enters view.
+// Preview a single topic at a time while keeping the service link reachable.
 const decisionMap = document.querySelector('[data-decision-map]');
-if (decisionMap && 'IntersectionObserver' in window) {
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach(({ target, isIntersecting }) => {
-      target.toggleAttribute('data-map-visible', isIntersecting);
-    });
-  }, { rootMargin: '-12% 0px -14% 0px' });
+if (decisionMap) {
+  const rail = document.querySelector('[data-practice-rail]');
+  const field = decisionMap.querySelector('.decision-map-field');
+  let active = null;
 
-  decisionMap.setAttribute('data-map-reveals', '');
-  decisionMap.querySelectorAll('[data-map-feature]').forEach((node) => observer.observe(node));
+  function closePreview() {
+    if (!active) return;
+    active.preview.hidden = true;
+    active.node.removeAttribute('data-preview-open');
+    active.trigger.setAttribute('aria-expanded', 'false');
+    active.pinned = false;
+    active = null;
+  }
+
+  function positionPreview() {
+    if (!active) return;
+    const { node, preview } = active;
+    node.removeAttribute('data-preview-below');
+    node.style.removeProperty('--preview-offset');
+    const bounds = preview.getBoundingClientRect();
+    const nodeBottom = node.getBoundingClientRect().bottom;
+    const availableWidth = document.documentElement.clientWidth;
+    const fieldBounds = field.getBoundingClientRect();
+    const topEdge = Math.max(fieldBounds.top, rail.getBoundingClientRect().bottom, 0) + 8;
+    const bottomEdge = Math.min(fieldBounds.bottom, window.innerHeight) - 8;
+    if (bounds.top < topEdge && nodeBottom + bounds.height <= bottomEdge) {
+      node.setAttribute('data-preview-below', '');
+    }
+    const offset = Math.max(0, 12 - bounds.left) - Math.max(0, bounds.right - availableWidth + 12);
+    node.style.setProperty('--preview-offset', `${offset}px`);
+  }
+
+  function openPreview(topic) {
+    if (active === topic) return;
+    closePreview();
+    active = topic;
+    topic.preview.hidden = false;
+    topic.node.setAttribute('data-preview-open', '');
+    topic.trigger.setAttribute('aria-expanded', 'true');
+    positionPreview();
+  }
+
+  decisionMap.querySelectorAll('[data-map-node]').forEach((node) => {
+    const trigger = node.querySelector('[data-map-trigger]');
+    const preview = node.querySelector('[data-map-preview]');
+    const topic = { node, trigger, preview, pinned: false };
+
+    node.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse' && !active?.pinned) openPreview(topic);
+    });
+    node.addEventListener('pointerleave', () => {
+      if (active === topic && !topic.pinned && !node.matches(':focus-within')) closePreview();
+    });
+    node.addEventListener('focusin', () => {
+      if (trigger.matches(':focus-visible')) openPreview(topic);
+    });
+    node.addEventListener('focusout', (event) => {
+      if (active === topic && !node.contains(event.relatedTarget)) closePreview();
+    });
+    trigger.addEventListener('click', () => {
+      if (active === topic && topic.pinned) {
+        closePreview();
+      } else {
+        openPreview(topic);
+        topic.pinned = true;
+      }
+    });
+
+    node.querySelector('[data-map-fallback]').hidden = true;
+    trigger.hidden = false;
+  });
+
+  document.addEventListener('pointerdown', (event) => {
+    if (active && !active.node.contains(event.target)) closePreview();
+  });
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || !active) return;
+    if (active.node.contains(document.activeElement)) active.trigger.focus();
+    closePreview();
+  });
+  decisionMap.querySelector('[data-map-hint]').hidden = false;
+  window.addEventListener('resize', positionPreview);
 }
 
 // Keep old homepage bookmarks usable after moving the detail sections.

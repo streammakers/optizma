@@ -1,57 +1,53 @@
 <%
   const [operations, optimization, statistics, actuarial] = services.map(({ id }) => id);
-  // Each row records the horizontal position, label, destination, and optional image.
+  // Each topic has its own preview in public/images/applications.
   const topicRows = [
-    [[7, 'Decision theory', operations], [21, 'Routing & logistics', operations, 'operations-routes'], [40, 'Linear programming', operations], [59, 'Process simulation', operations], [77, 'Resource allocation', optimization, 'optimization-model-art'], [94, 'Service capacity', operations]],
-    [[5, 'Queueing theory', operations], [29, 'Patient flow', operations, 'industry-healthcare'], [47, 'Scenario analysis', optimization], [66, 'Time series', statistics], [86, 'Demand forecasting', statistics, 'statistics-forecast']],
-    [[10, 'Experimental design', statistics], [23, 'Bayesian updating', statistics, 'math-statistics-detail'], [44, 'Prediction intervals', statistics], [58, 'Inventory planning', operations, 'math-operations-research-detail'], [74, 'Robust optimization', optimization], [93, 'Supply risk', actuarial]],
-    [[5, 'Scheduling', operations], [31, 'Production planning', optimization, 'industry-manufacturing'], [48, 'Trade-off analysis', optimization], [68, 'Stochastic models', actuarial], [85, 'Insurance risk', actuarial, 'actuarial-risk']],
-    [[9, 'Pricing', actuarial], [23, 'Loss reserving', actuarial, 'reserving-case'], [40, 'Capital planning', actuarial], [57, 'Survival analysis', actuarial, 'math-actuarial-science-detail'], [77, 'Regression analysis', statistics], [93, 'Model validation', statistics]],
-    [[6, 'Transportation', operations], [30, 'Operations research', operations, 'math-operations-research'], [47, 'Dynamic programming', optimization], [67, 'Optimization theory', optimization, 'optimization-surface'], [87, 'Sensitivity analysis', statistics]],
+    [['Decision theory', operations, 'A decision tree branching into options and possible outcomes.'], ['Routing & logistics', operations, 'Two routes from a shared depot, each serving three delivery stops.'], ['Linear programming', operations, 'A feasible polygon with its optimal corner highlighted.'], ['Process simulation', operations, 'A timeline of events moving through three process stages.'], ['Resource allocation', optimization, 'A limited pool of resources divided among four activities.'], ['Service capacity', operations, 'Demand compared with a fixed capacity ceiling.']],
+    [['Queueing theory', operations, 'A line of waiting jobs feeding three parallel service desks.'], ['Patient flow', operations, 'Patients move from arrival through triage and examination, then to discharge or admission.'], ['Scenario analysis', optimization, 'Three scenarios diverging from a shared baseline.'], ['Time series', statistics, 'A series with a recurring seasonal pattern and an upward trend.'], ['Demand forecasting', statistics, 'Historical demand followed by a forecast and widening uncertainty.']],
+    [['Experimental design', statistics, 'Two treatments compared across balanced experimental groups.'], ['Bayesian updating', statistics, 'A broad prior distribution and a narrower posterior.'], ['Prediction intervals', statistics, 'Observed points around a fitted line with a prediction band.'], ['Inventory planning', operations, 'Stock declining toward a reorder threshold and jumping after replenishment.'], ['Robust optimization', optimization, 'Overlapping feasible regions under different assumptions.'], ['Supply risk', actuarial, 'A five-by-five matrix showing how supply risk rises as likelihood and impact increase.']],
+    [['Scheduling', operations, 'A Gantt chart showing tasks on four timelines.'], ['Production planning', optimization, 'Daily capacity of cutting, assembly, and packing compared with a target of 100 units.'], ['Trade-off analysis', optimization, 'A Pareto frontier showing trade-offs between two objectives.'], ['Stochastic models', actuarial, 'Many simulated paths starting at the same observation.'], ['Insurance risk', actuarial, 'A loss distribution with the high-loss tail shaded.']],
+    [['Pricing', actuarial, 'A premium broken down into expected loss, expenses, and margin.'], ['Loss reserving', actuarial, 'A claims development triangle with future cells distinguished from observed values.'], ['Capital planning', actuarial, 'Available capital compared with required capital across scenarios.'], ['Survival analysis', actuarial, 'Two step curves showing survival over time.'], ['Regression analysis', statistics, 'A scatterplot and its fitted trend line.'], ['Model validation', statistics, 'Observed versus predicted values around a perfect-fit diagonal.']],
+    [['Transportation', operations, 'Shipment volumes connecting origins to destinations.'], ['Operations research', operations, 'A network linking sites with a highlighted operating path.'], ['Dynamic programming', optimization, 'A state graph showing the best sequence of decisions.'], ['Optimization theory', optimization, 'Nested objective contours and steps toward a minimum.'], ['Sensitivity analysis', statistics, 'A tornado chart showing which inputs change the result most.']],
   ];
-  const rows = topicRows.map((row, rowIndex) => row.map(([x, label, service, image], columnIndex) => ({
-    x, label, service, image,
-    y: 12 + rowIndex * 15.2 + ((columnIndex % 3) - 1) * 2.2,
-  })));
-  const point = ({ x, y }) => [x * 10, y * 20];
-  const edge = (a, b) => `M${point(a).join(' ')}L${point(b).join(' ')}`;
-  const lines = rows.flatMap((row, index) => row.flatMap((node, col) => {
-    const links = row[col + 1] ? [edge(node, row[col + 1])] : [];
-    const next = rows[index + 1];
-    if (next) {
-      const neighbors = [...next].sort((a, b) => Math.abs(a.x - node.x) - Math.abs(b.x - node.x)).slice(0, 2);
-      links.push(...neighbors.map(neighbor => edge(node, neighbor)));
-    }
-    return links;
-  })).join('');
+  const hubs = new Set(['Routing & logistics', 'Time series', 'Robust optimization', 'Insurance risk']);
+  // Label positions follow the lines and junctions of the 1000 by 760 mesh.
+  const vertices = [
+    [[64.3,108.5],[196,91.2],[458.2,102.8],[595.6,67.8],[815.05,33.15],[866,94.3]],
+    [[125.3,223.7],[300.1,184.4],[443.6,174.3],[703.5,160.2],[848.6,213.9]],
+    [[125.6,354.5],[314.9,314.6],[435.2,312.5],[591.4,290.4],[716,321.8],[849.6,434]],
+    [[156.3,435.4],[326.6,395.8],[472.2,437],[705.8,455.3],[879.5,540.9]],
+    [[91.2,552.6],[258.4,585.4],[416.8,584.1],[566.5,578.2],[744.8,563.5],[847,642.5]],
+    [[99.4,656.5],[268.9,640.5],[426.2,659.5],[707.9,653.7],[823.65,713.1]],
+  ];
+  const topics = topicRows.flatMap((row, rowIndex) => row.map(([label, service, alt], columnIndex) => {
+    const [x, y] = vertices[rowIndex][columnIndex];
+    return {
+      x: x / 10, y: y / 7.6,
+      label, service, alt,
+      image: label.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      hub: hubs.has(label),
+    };
+  }));
 %>
 <section class="decision-map" id="applications" aria-labelledby="decision-map-title" data-decision-map>
   <div class="shell decision-map-heading">
     <div>
       <h2 id="decision-map-title">Different decisions. Connected methods.</h2>
-      <p>Trace applications across operations research, optimization, statistics, and actuarial science.</p>
+      <p>Explore applications across operations research, optimization, statistics, and actuarial science.<span data-map-hint hidden> Hover or tap a topic to see it in practice.</span></p>
     </div>
     <a class="text-link" href="#methods">Jump to methods <span aria-hidden="true">&#8595;</span></a>
   </div>
   <nav class="decision-map-field" aria-label="Explore applications">
-    <svg class="decision-map-geometry" viewBox="0 0 1000 2000" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <pattern id="decision-lattice" width="157" height="174" patternUnits="userSpaceOnUse">
-          <path d="M0 34L51 0 116 26 157 0M0 34L29 100 85 91 116 26 157 70M29 100L0 174M85 91L121 145 157 111M121 145L85 174M0 128L29 100M121 145L157 174" class="decision-web-grid"/>
-        </pattern>
-      </defs>
-      <rect width="1000" height="2000" fill="url(#decision-lattice)"/>
-      <path class="decision-web-links" d="<%= lines %>"/>
-    </svg>
-    <% rows.flat().forEach(({ x, y, label, service, image }) => { %>
-      <a class="decision-node<%= image ? ' decision-node-feature' : '' %>" href="/services#<%= service %>"
-        style="--x:<%= x %>%;--y:<%= y %>%" <% if (image) { %>data-map-feature<% } %>>
-        <% if (image) { %>
-          <img src="/images/<%= image %>.webp" width="360" height="240" alt="" loading="lazy" decoding="async">
-        <% } %>
-        <span class="decision-node-dot" aria-hidden="true"></span>
-        <span class="decision-node-label"><%= label %></span>
-      </a>
+    <%- include('decision-geometry') %>
+    <% topics.forEach(({ x, y, label, service, image, alt, hub }) => { %>
+      <div class="decision-node<%= hub ? ' decision-node-hub' : '' %>" style="--x:<%= x %>%;--y:<%= y %>%" data-map-node>
+        <a class="decision-node-action" href="/services#<%= service %>" data-map-fallback><%= label %></a>
+        <button class="decision-node-action" type="button" aria-expanded="false" aria-controls="application-<%= image %>" data-map-trigger hidden><%= label %></button>
+        <div class="decision-preview" id="application-<%= image %>" data-map-preview hidden>
+          <img src="/images/applications/<%= image %>.webp" width="480" height="320" alt="<%= alt %>" loading="lazy" decoding="async">
+          <a href="/services#<%= service %>" aria-label="Explore services for <%= label %>">Explore services <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
     <% }); %>
   </nav>
 </section>

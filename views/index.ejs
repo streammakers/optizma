@@ -5,7 +5,10 @@
   <%- include('partials/navbar') %>
   <main id="main-content" tabindex="-1">
     <section class="atlas-hero" aria-labelledby="hero-title" data-atlas-hero>
-      <img class="atlas-mosaic" src="/images/optizma-research-wall.webp" alt="" fetchpriority="high">
+      <picture class="atlas-mosaic" aria-hidden="true">
+        <source media="(max-width: 40rem)" srcset="/images/optizma-diagram-wall-mobile.webp" width="780" height="1160">
+        <img src="/images/optizma-diagram-wall.webp" width="2280" height="1250" alt="" fetchpriority="high">
+      </picture>
       <div class="shell atlas-hero-layout">
         <div class="atlas-hero-copy">
           <h1 class="atlas-hero-wordmark" id="hero-title" aria-label="Optizma">
@@ -25,6 +28,12 @@
       </ul>
     </nav>
 
+    <%- include('partials/decision-map') %>
+
+    <%- include('partials/industry-field') %>
+
+    <%- include('partials/method-explorer') %>
+
     <section class="atlas-introduction" id="the-decision" aria-labelledby="atlas-intro-title">
       <img src="/images/contour-landscape.webp" class="atlas-terrain" alt="" loading="lazy" decoding="async">
       <svg class="atlas-intro-network" viewBox="0 0 1440 300" preserveAspectRatio="none" aria-hidden="true" focusable="false">
@@ -35,17 +44,11 @@
         <div class="atlas-intro-copy">
           <h2 id="atlas-intro-title">The decision <em>comes first.</em></h2>
           <p>What can you change, and what happens if an assumption is wrong? We turn those questions into models your team can test before committing to a plan.</p>
-          <a class="text-link" href="#applications">Explore the applications map <span aria-hidden="true">&#8595;</span></a>
+          <a class="text-link" href="#model-demos">Explore more model demos <span aria-hidden="true">&#8595;</span></a>
         </div>
         <%- include('partials/allocation-model') %>
       </div>
     </section>
-
-    <%- include('partials/decision-map') %>
-
-    <%- include('partials/industry-field') %>
-
-    <%- include('partials/method-explorer') %>
 
     <section class="atlas-reel" id="model-demos" aria-labelledby="model-demos-title" data-model-reel>
       <div class="atlas-reel-stage" data-reel-stage>

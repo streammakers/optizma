@@ -1,28 +1,26 @@
 <%
   const industries = [
-    ['finance', 'Finance & Insurance'],
-    ['logistics', 'Logistics'],
-    ['healthcare', 'Healthcare'],
-    ['energy', 'Energy & Utilities'],
-    ['manufacturing', 'Manufacturing'],
-    ['technology', 'Technology'],
+    ['finance', 'Finance & Insurance', 'Evaluate portfolio risk, pricing, and claims reserves.'],
+    ['logistics', 'Logistics & Supply Chain', 'Plan routes, inventory, and network capacity.'],
+    ['healthcare', 'Healthcare', 'Improve patient flow, scheduling, and staffing.'],
+    ['energy', 'Energy & Utilities', 'Forecast demand and plan dispatch and maintenance.'],
+    ['manufacturing', 'Manufacturing', 'Schedule production and manage bottlenecks.'],
+    ['technology', 'Technology & SaaS', 'Forecast usage and plan infrastructure capacity.'],
   ];
 %>
 <section class="atlas-industry-field" id="industry-overview" aria-labelledby="atlas-industry-title">
-  <img class="atlas-industry-mosaic" src="/images/industry-research-mosaic.webp" width="1536" height="1024" alt="" loading="lazy" decoding="async">
-  <svg class="atlas-industry-network" viewBox="0 0 1600 230" preserveAspectRatio="none" aria-hidden="true" focusable="false">
-    <path class="atlas-industry-edge atlas-industry-edge-main" pathLength="1" d="M0 48 180 101 385 32 595 113 790 55 1005 126 1200 50 1398 108 1600 43"/>
-    <path class="atlas-industry-edge atlas-industry-edge-branch" pathLength="1" d="M0 158 180 101 301 198 595 113 724 213 1005 126 1142 195 1398 108 1600 179"/>
-    <path class="atlas-industry-edge atlas-industry-edge-branch" pathLength="1" d="M180 101 108 0M385 32 528 0M790 55 856 0M1200 50 1308 0"/>
-  </svg>
-  <div class="shell atlas-industry-copy">
-    <h2 id="atlas-industry-title">
-      <span class="atlas-industry-opening" aria-hidden="true">See the trade-offs.<br>Test the assumptions.</span>
-      <span class="atlas-industry-title-text">Better decisions across industries.</span>
-    </h2>
-    <nav aria-label="Explore Optizma’s industries" class="atlas-industry-links">
-      <% industries.forEach(([id, label]) => { %>
-        <a href="/work#industry-<%= id %>"><%= label %></a>
+  <div class="shell atlas-industry-layout">
+    <div class="atlas-industry-copy">
+      <h2 id="atlas-industry-title">Industries we serve.</h2>
+      <p>We adapt each model to the constraints, data, and decisions your team works with.</p>
+      <img src="/images/industry-logistics.webp" width="1280" height="853" alt="Freight terminal with container cranes and truck lanes" loading="lazy" decoding="async">
+    </div>
+    <nav aria-label="Explore industries" class="atlas-industry-links">
+      <% industries.forEach(([id, label, description]) => { %>
+        <a href="/work#industry-<%= id %>">
+          <span><strong><%= label %></strong><small><%= description %></small></span>
+          <span class="atlas-industry-arrow" aria-hidden="true">&#8599;</span>
+        </a>
       <% }); %>
     </nav>
   </div>
